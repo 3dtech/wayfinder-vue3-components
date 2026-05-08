@@ -3,9 +3,9 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
 const outputFiles = {
-	es: 'wayfinder-vue-components.esm.js',
-	cjs: 'wayfinder-vue-components.ssr.js',
-	iife: 'wayfinder-vue-components.min.js'
+	es: 'wayfinder-vue3-components.esm.js',
+	cjs: 'wayfinder-vue3-components.ssr.js',
+	iife: 'wayfinder-vue3-components.min.js'
 };
 
 export default defineConfig(({ mode }) => {
@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
 				name: 'WayfinderVueComponents',
 				formats,
 				fileName: (bundleFormat) => outputFiles[bundleFormat],
-				cssFileName: 'wayfinder-vue-components'
+				cssFileName: 'wayfinder-vue3-components'
 			},
 			rollupOptions: {
 				external: ['vue', 'vuex'],

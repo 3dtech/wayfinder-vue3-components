@@ -1,4 +1,4 @@
-# wayfinder-vue-components
+# wayfinder-vue3-components
 VueJS UI components for 3dwayfinder floor plan SDK.
 Uses Vuex to make the SDK data bindable.
 [Read more](https://3dwayfinder.com).
@@ -7,14 +7,14 @@ Uses Vuex to make the SDK data bindable.
 Include 3dwayfinder SDK into your HTML head.
 ### Install with npm
 
-    npm install @3dwayfinder/wayfinder-vue-components
+    npm install @3dwayfinder/wayfinder-vue3-components
 
 ### Add into main.js
 
     import { createApp } from 'vue'
     import { createStore } from 'vuex'
-    import WayfinderVueComponents from '@3dwayfinder/wayfinder-vue-components';
-    import '@3dwayfinder/wayfinder-vue-components/style.css';
+    import WayfinderVueComponents from '@3dwayfinder/wayfinder-vue3-components';
+    import '@3dwayfinder/wayfinder-vue3-components/style.css';
 
 ### Create a store or use a existing one. 3DWayfinder creates namespaced ('wf') store itself.
 
@@ -55,7 +55,7 @@ Include 3dwayfinder SDK into your HTML head.
 You need to change the project argument from **demo** to your **project ID** (a long hash found in the admin area in Projects page)
 
     <script>
-        import { WFMap } from '@3dwayfinder/wayfinder-vue-components'
+        import { WFMap } from '@3dwayfinder/wayfinder-vue3-components'
 
         export default {
             name: 'app',

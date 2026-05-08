@@ -1,18 +1,18 @@
 {
-  "name": "@3dwayfinder/wayfinder-vue-components",
+  "name": "@3dwayfinder/wayfinder-vue3-components",
   "version": "1.24.0",
   "description": "VueJS UI components for 3D Wayfinder floor plans",
-  "main": "dist/wayfinder-vue-components.ssr.js",
-  "browser": "dist/wayfinder-vue-components.esm.js",
-  "module": "dist/wayfinder-vue-components.esm.js",
-  "unpkg": "dist/wayfinder-vue-components.min.js",
+  "main": "dist/wayfinder-vue3-components.ssr.js",
+  "browser": "dist/wayfinder-vue3-components.esm.js",
+  "module": "dist/wayfinder-vue3-components.esm.js",
+  "unpkg": "dist/wayfinder-vue3-components.min.js",
   "exports": {
     ".": {
-      "import": "./dist/wayfinder-vue-components.esm.js",
-      "require": "./dist/wayfinder-vue-components.ssr.js",
-      "browser": "./dist/wayfinder-vue-components.esm.js"
+      "import": "./dist/wayfinder-vue3-components.esm.js",
+      "require": "./dist/wayfinder-vue3-components.ssr.js",
+      "browser": "./dist/wayfinder-vue3-components.esm.js"
     },
-    "./style.css": "./dist/wayfinder-vue-components.css"
+    "./style.css": "./dist/wayfinder-vue3-components.css"
   },
   "files": [
     "dist/*",
@@ -56,7 +56,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/3dtech/wayfinder-vue-components.git"
+    "url": "git+https://github.com/3dtech/wayfinder-vue3-components.git"
   },
   "keywords": [
     "3dwayfinder",
@@ -69,7 +69,7 @@
   "author": "",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/3dtech/wayfinder-vue-components/issues"
+    "url": "https://github.com/3dtech/wayfinder-vue3-components/issues"
   },
-  "homepage": "https://github.com/3dtech/wayfinder-vue-components#readme"
+  "homepage": "https://github.com/3dtech/wayfinder-vue3-components#readme"
 }
