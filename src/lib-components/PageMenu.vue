@@ -20,6 +20,7 @@ import Page from './items/Page.vue';
 
 export default {
 	name: 'PageMenu',
+	emits: ['clicked'],
 	components: {
 		Page,
 	},

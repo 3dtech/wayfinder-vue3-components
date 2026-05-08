@@ -34,6 +34,7 @@ import POI from './items/POI.vue';
 
 export default {
 	name: 'SubGroupMenu',
+	emits: ['clicked', 'poiClicked', 'back'],
 	components: {
 		Group,
 		POI

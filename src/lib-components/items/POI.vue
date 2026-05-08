@@ -30,13 +30,16 @@ import { mapState } from 'vuex';
 
 export default {
 	name: "POI",
+	emits: ['showPath', 'showAccessibilityPath'],
 	computed: {
 		...mapState('wf', ['language']),
 		hasShowPathListener(){
-			return !!(this.$listeners && this.$listeners.showPath);
+			const vnodeProps = this.$ && this.$.vnode ? this.$.vnode.props : null;
+			return !!(vnodeProps && vnodeProps.onShowPath);
 		},
 		hasShowAccessibilityPathListener () {
-			return !!(this.$listeners && this.$listeners.showAccessibilityPath);
+			const vnodeProps = this.$ && this.$.vnode ? this.$.vnode.props : null;
+			return !!(vnodeProps && vnodeProps.onShowAccessibilityPath);
 		},
 		hasAdvertisements () {
 			if (this.poi && typeof this.poi.getAdvertisements() == "object"  && this.poi.getAdvertisements().length > 0) {

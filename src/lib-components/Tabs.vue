@@ -9,8 +9,20 @@
 <script>
 export default {
 	name: 'Tabs',
+	emits: ['tabChanged'],
+	provide() {
+		return {
+			wfTabs: {
+				register: this.registerTab,
+				unregister: this.unregisterTab
+			}
+		};
+	},
 	props: {
-		activeTab: '',
+		activeTab: {
+			type: [String, Number],
+			default: ''
+		},
 		animate: { type: String, default: "none" }
 	},
 	data: () => ({
@@ -18,9 +30,6 @@ export default {
 		activeTabIndex: 0,
 		currentTab: null,
 	}),
-	created() {
-		this.tabs = this.$children;
-	},
 	mounted () {
 		if (this.$props.activeTab) {
 			this.activate(this.$props.activeTab);
@@ -35,6 +44,16 @@ export default {
 		}
 	},
 	methods: {
+		registerTab(tab) {
+			if (this.tabs.indexOf(tab) === -1) {
+				this.tabs.push(tab);
+			}
+			this.activate();
+		},
+		unregisterTab(tab) {
+			this.tabs = this.tabs.filter((registeredTab) => registeredTab !== tab);
+			this.activate();
+		},
 		activate () {
 			//console.log('tabs.activate', this.activeTab, this.$props.activeTab)
 			this.currentTab = null;

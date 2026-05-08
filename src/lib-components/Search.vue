@@ -32,14 +32,15 @@ import OSK from 'on-screen-js-keyboard';
 
 export default {
 	name: 'Search',
+	emits: ['clicked', 'close', 'clear'],
 	components: {
-		OSK,
 		POI
 	},
 	computed: {
 		...mapState('wf', ['language', 'reset']),
 		hasClearListener(){
-			return !!(this.$listeners && this.$listeners.clear);
+			const vnodeProps = this.$ && this.$.vnode ? this.$.vnode.props : null;
+			return !!(vnodeProps && vnodeProps.onClear);
 		}
 	},
 	props: {

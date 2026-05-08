@@ -16,6 +16,7 @@ import YAH from './YAH.vue'
 
 export default {
 	name: 'ShortcutsMenu',
+	emits: ['clicked'],
 	components: { YAH },
 	props: {
 		showLabel: {

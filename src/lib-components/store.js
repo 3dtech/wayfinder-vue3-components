@@ -1,5 +1,5 @@
-/* global wayfinder: false, WayfinderAPI */
-import Vue from 'vue';
+/* global WayfinderAPI, Logistics */
+import { getWayfinder } from './context';
 
 function clone(obj) {
 	return Object.assign(Object.create(Object.getPrototypeOf(obj)), obj);
@@ -88,9 +88,9 @@ function freezeFloor(f, skip) {
 
 	return _f;
 }
-export default {
-	namespaced: true,
-	state: {
+
+function createInitialState() {
+	return {
 		buildings: [],
 		floors: [],
 		pois: [],
@@ -100,6 +100,10 @@ export default {
 		languages: [],
 		shortcuts: [],
 		filteredPOIs: [],
+		currentPOI: false,
+		currentTab: null,
+		currentGroup: false,
+		searchVisible: false,
 		currentFloor: null,
 		currentBuilding: null,
 		building: null,
@@ -113,122 +117,152 @@ export default {
 		pages: {},
 		menus: {},
 		poiAdvertisements: [],
-		template: {
+		template: {}
+	};
+}
 
-		}
-	},
-	getters: {
-		xLanguage: (state, context) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined') {
-				state.language = Object.freeze(Vue.prototype.$wayfinder.getLanguage());
+function camelize(str) {
+	let strs = str.split(".");
+	str = strs[strs.length - 1];
+	str = str.replaceAll("-", " ");
+	return str.replace(/(?:^\w|[A-Z]|\b\w)/g, function (word, index) {
+		return index === 0 ? word.toLowerCase() : word.toUpperCase();
+	}).replace(/\s+/g, '');
+}
+
+function refreshFromWayfinder(state) {
+	const wayfinder = getWayfinder();
+
+	if (typeof wayfinder === 'undefined' || !wayfinder) {
+		return;
+	}
+
+	if (wayfinder.getLanguage) {
+		state.language = Object.freeze(wayfinder.getLanguage());
+	}
+
+	if (wayfinder.building && wayfinder.getCurrentBuilding) {
+		state.floors = wayfinder.getCurrentBuilding().getSortedFloors().map(f => f.copy());
+	}
+
+	if (wayfinder.getLanguages) {
+		state.languages = Object.freeze(Object.values(wayfinder.getLanguages()).reverse());
+	}
+
+	if (wayfinder.getPOIGroups) {
+		let groups = wayfinder.getPOIGroups();
+		let shortcuts = [];
+		let g;
+		Object.keys(groups).forEach(key => {
+			if (parseInt(groups[key].showInTopMenu)) {
+				g = freezeGroup(groups[key]);
+				g.pois = g.pois.map(p => freezePOI(p));
+				shortcuts.push(Object.freeze(g));
 			}
+		});
+
+		state.shortcuts = shortcuts.sort((a, b) => {
+			return -(a.order - b.order);
+		});
+	}
+
+	if (wayfinder.getBuildings) {
+		let buildings = wayfinder.getBuildings();
+		let _buildings = {};
+		Object.keys(buildings).forEach(b => {
+			_buildings[b] = buildings[b].copy();
+		});
+		state.buildings = _buildings;
+	}
+
+	if (wayfinder.getCurrentBuilding) {
+		let _building = wayfinder.getCurrentBuilding();
+		if (_building) {
+			state.building = _building.copy();
+		}
+	}
+
+	if (typeof WayfinderAPI !== 'undefined' && wayfinder.settings) {
+		state.yahLogo = 'url(' + WayfinderAPI.getURL("images", "get", wayfinder.settings.getInt('kiosk.you-are-here-image', 0)) + ')';
+	}
+
+	if (Array.isArray(wayfinder.poisArray)) {
+		state.pois = Object.freeze(wayfinder.poisArray.map(p => {
+			return freezePOI(p);
+		}));
+	}
+
+	if (wayfinder.poiGroups) {
+		let groups = wayfinder.poiGroups;
+		let _groups = [];
+		let group;
+		for (let g in groups) {
+			group = freezeGroup(groups[g]);
+			group.pois = groups[g].pois.map(p => freezePOI(p));
+			_groups.push(group);
+		}
+		state.poiGroups = Object.freeze(_groups);
+	}
+
+	if (wayfinder.getFilteredAdvertisements) {
+		state.banners = Object.assign({}, Object.freeze(wayfinder.getFilteredAdvertisements()));
+	}
+
+	if (wayfinder.settings && wayfinder.settings.data) {
+		const wfSettings = wayfinder.settings;
+		for (let s in wfSettings.data) {
+			if (s.indexOf("template.default") === 0) {
+				state.template[camelize(s)] = wfSettings.get(s);
+			}
+		}
+	}
+
+	if (Array.isArray(wayfinder.poiAdvertisements)) {
+		state.poiAdvertisements = Object.freeze(wayfinder.poiAdvertisements.map(p => {
+			return Object.freeze(p);
+		}));
+	}
+}
+
+export default {
+	namespaced: true,
+	state: createInitialState,
+	getters: {
+		xLanguage: (state) => {
 			return state.language;
 		},
 		xFloors: (state) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined' && Vue.prototype.$wayfinder.building) {
-				state.floors = Vue.prototype.$wayfinder.getCurrentBuilding().getSortedFloors().map(f => f.copy());
-			}
 			return state.floors;
 		},
 		xLanguages: (state) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined') {
-				state.languages = Object.freeze(Object.values(Vue.prototype.$wayfinder.getLanguages()).reverse());
-			}
 			return state.languages;
 		},
 		xShortcuts: (state) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined') {
-				let groups = Vue.prototype.$wayfinder.getPOIGroups();
-				let shortcuts = [];
-				let g;
-				Object.keys(groups).forEach(key => {
-					if (parseInt(groups[key].showInTopMenu)) {
-						g = freezeGroup(groups[key]);
-						g.pois = g.pois.map(p => freezePOI(p));
-						shortcuts.push(Object.freeze(g));
-					}
-				});
-
-				shortcuts = shortcuts.sort((a, b) => {
-					return -(a.order - b.order);
-				});
-
-				state.shortcuts = shortcuts;
-			}
 			return state.shortcuts;
 		},
 		xBuildings: (state) => {
-			let buildings = Vue.prototype.$wayfinder.getBuildings();
-			let _buildings = {};
-			Object.keys(Vue.prototype.$wayfinder.getBuildings()).forEach(b => {
-				_buildings[b] = buildings[b].copy();
-			});
-			state.buildings = _buildings;
+			return state.buildings;
 		},
 		xBuilding: (state) => {
-			if (Vue.prototype.$wayfinder !== 'undefined') {
-				let _building = Vue.prototype.$wayfinder.getCurrentBuilding();
-				state.building = _building.copy();
-			}
 			return state.building;
 		},
 		xYahLogo: (state) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined') {
-				state.yahLogo = 'url(' + WayfinderAPI.getURL("images", "get", Vue.prototype.$wayfinder.settings.getInt('kiosk.you-are-here-image', 0)) + ')';
-			}
+			return state.yahLogo;
 		},
 		xPOIs: state => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined') {
-				state.pois = Object.freeze(Vue.prototype.$wayfinder.poisArray.map(p => {
-					return freezePOI(p);
-				}));
-			}
+			return state.pois;
 		},
 		xTopics: (state) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined') {
-				let groups = Vue.prototype.$wayfinder.poiGroups;
-				let _groups = [];
-				let group;
-				for (let g in groups) {
-					group = freezeGroup(groups[g]);
-					group.pois = groups[g].pois.map(p => freezePOI(p));
-					_groups.push(group);
-				}
-				state.poiGroups = Object.freeze(_groups);
-			}
+			return state.poiGroups;
 		},
 		xBanners: (state) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined') {
-				state.banners = Object.assign({}, Object.freeze(Vue.prototype.$wayfinder.getFilteredAdvertisements()));
-			}
+			return state.banners;
 		},
 		xTemplateSettings: (state) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined') {
-				const wfSettings = Vue.prototype.$wayfinder.settings;
-				let setting;
-				function camelize(str) {
-					let strs = str.split(".");
-					str = strs[strs.length - 1];
-					str = str.replaceAll("-", " ");
-					return str.replace(/(?:^\w|[A-Z]|\b\w)/g, function (word, index) {
-						return index === 0 ? word.toLowerCase() : word.toUpperCase();
-					}).replace(/\s+/g, '');
-				}
-
-				for (let s in wfSettings.data) {
-					if (s.indexOf("template.default") === 0) {
-						setting = wfSettings.data[s];
-						state.template[camelize(s)] = wfSettings.get(s);
-					}
-				}
-			}
+			return state.template;
 		},
 		xPOIAdvertisements: (state) => {
-			if (typeof Vue.prototype.$wayfinder !== 'undefined' && Array.isArray(Vue.prototype.$wayfinder.poiAdvertisements)) {
-				state.poiAdvertisements = Object.freeze(Vue.prototype.$wayfinder.poiAdvertisements.map(p => {
-					return Object.freeze(p);
-				}));
-			}
+			return state.poiAdvertisements;
 		},
 		freezePOI: (state) => (p) => {
 			return freezePOI(p);
@@ -248,7 +282,7 @@ export default {
 			state.currentTab = tab;
 		},
 		SET_GROUP: (state, group) => {
-			state.currentGroup = Object.freeze(group);
+			state.currentGroup = group ? Object.freeze(group) : group;
 		},
 		SET_SHOW_SEARCH: (state, visible) => {
 			state.searchVisible = visible;
@@ -290,6 +324,9 @@ export default {
 		},
 		LOADED: (state, val) => {
 			state.loaded = val;
+		},
+		REFRESH_FROM_WAYFINDER: (state) => {
+			refreshFromWayfinder(state);
 		}
 	},
 	actions: {
@@ -300,7 +337,7 @@ export default {
 			context.commit('SET_TAB', tab);
 		},
 		SET_CURRENT_GROUP: (context, group) => {
-			context.commit('SET_GROUP', Object.freeze(group));
+			context.commit('SET_GROUP', group ? Object.freeze(group) : group);
 		},
 		SHOW_SEARCH: (context, visible) => {
 			context.commit('SET_SHOW_SEARCH', visible);
@@ -351,6 +388,9 @@ export default {
 		},
 		LOADED: (context, val) => {
 			context.commit('LOADED', val);
+		},
+		REFRESH_FROM_WAYFINDER: (context) => {
+			context.commit('REFRESH_FROM_WAYFINDER');
 		}
 	}
 };

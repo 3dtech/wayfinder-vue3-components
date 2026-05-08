@@ -13,6 +13,7 @@ import { mapState } from 'vuex';
 
 export default {
 	name: 'Tabs',
+	emits: ['switchTab'],
 	computed: {
 		...mapState('wf', ['currentTab', 'searchVisible', 'mobile', 'landscape', 'shortcuts', 'language'])
 	},

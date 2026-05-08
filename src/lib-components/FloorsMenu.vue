@@ -16,6 +16,7 @@ import { mapState } from 'vuex';
 
 export default {
 	name: 'MapFloors',
+	emits: ['clicked'],
 	props: {
 		showPOICount: {
 			type: Boolean,

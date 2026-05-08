@@ -7,16 +7,31 @@
 <script>
 export default {
 	name: 'Tab',
+	inject: {
+		wfTabs: {
+			default: null
+		}
+	},
 	props: {
-		name: ''
+		name: {
+			type: [String, Number],
+			default: ''
+		}
 	},
 	data: () => ({
         isActive: false,
         isVisible: true,
     }),
-	created() {
-
-    },
+	mounted() {
+		if (this.wfTabs) {
+			this.wfTabs.register(this);
+		}
+	},
+	beforeUnmount() {
+		if (this.wfTabs) {
+			this.wfTabs.unregister(this);
+		}
+	},
 	methods: {
 	}
 };

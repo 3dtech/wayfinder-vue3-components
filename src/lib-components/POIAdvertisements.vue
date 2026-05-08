@@ -10,6 +10,7 @@ import { mapState } from 'vuex';
 
 export default {
 	name: 'POIAdvertisements',
+	emits: ['clicked'],
 	props: {
         ads: {
             type: Array,

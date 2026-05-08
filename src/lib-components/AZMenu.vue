@@ -17,6 +17,7 @@ import POI from './items/POI.vue';
 
 export default {
 	name: 'AZMenu',
+	emits: ['clicked'],
 	components: {
 		POI
 	},

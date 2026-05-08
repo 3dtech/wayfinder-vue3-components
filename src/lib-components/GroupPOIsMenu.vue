@@ -16,6 +16,7 @@ import { mapState } from 'vuex';
 import POI from './items/POI.vue';
 export default {
 	name: 'GroupPOIsMenu',
+	emits: ['clicked', 'back'],
 	props: {
 		group: {
 			type: Object,

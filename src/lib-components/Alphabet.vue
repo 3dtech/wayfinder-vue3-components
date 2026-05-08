@@ -9,6 +9,7 @@ import { mapState } from 'vuex';
 
 export default {
 	name: 'AlphabetMenu',
+	emits: ['clicked'],
     props: {
 		pois: {
 			type: Array,

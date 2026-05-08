@@ -13,6 +13,7 @@ import { mapState } from 'vuex';
 
 export default {
 	name: "POI",
+	emits: ['clicked'],
 	computed: {
 		...mapState('wf', ['language']),
         url () {

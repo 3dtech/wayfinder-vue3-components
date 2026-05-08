@@ -27,6 +27,7 @@ import { WFTranslate } from '.';
 
 export default {
     name: 'RouteChooser',
+	emits: ['showPath'],
 	components: {
 		WFDropDown
 	},

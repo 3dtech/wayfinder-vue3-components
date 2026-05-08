@@ -17,11 +17,11 @@
 </template>
 
 <script>
-/* global wayfinder: true, Wayfinder3D Wayfinder2D WayfinderAPI WF_MAP_TYPE, location */
-import Vue from 'vue';
+/* global Wayfinder3D Wayfinder2D WayfinderAPI, location */
 import { mapState } from 'vuex';
 
 import POI from './items/POI.vue';
+import { setWayfinder } from './context';
 
 var wayfinder;
 
@@ -30,6 +30,7 @@ export default {
 	components: {
 		POI,
 	},
+	emits: ['loaded', 'onTouch', 'poiClicked', 'showInfo'],
 	props: {
 		project: { type: String },
 		api: {
@@ -145,16 +146,7 @@ export default {
 					break;
 			}
 			// WayfinderAPI.LOCATION = 'http://localhost:8080/api/';
-			Vue.prototype.$wayfinder = wayfinder;
-			Vue.directive('wf-translate', {
-				bind: function (el, binding, vnode) {
-					if (wayfinder) {
-						var key = typeof binding.value == "string" ? binding.value : binding.expression;
-						el.setAttribute("data-translation-element", key);
-						wayfinder.translator.translateElement(key, el);
-					}
-				}
-			});
+			setWayfinder(wayfinder);
 			console.log('API', api, "env", this.$WF_ENV, "live", live_api);
 			WayfinderAPI.LOCATION = api;
 			WayfinderAPI.LIVE_LOCATION = live_api;
@@ -171,7 +163,7 @@ export default {
 			wayfinder.events.on("data-loaded", function () {
 				if (!scope.loaded) {
 					// update getters
-					scope.$store.dispatch('wf/SET_CURRENT_FLOOR', wayfinder.getCurrentFloor().copy()); //scope.$store.getters["wf/freezeFloor"](wayfinder.getCurrentFloor()) || null);
+					console.log('wayfinder.getCurrentFloor()', wayfinder.getCurrentFloor())
 					scope.$store.dispatch('wf/SET_CURRENT_BUILDING', wayfinder.getCurrentBuilding().copy());
 
 					scope.$store.dispatch('wf/SET_INACTIVITY_TIME', wayfinder.settings.getInt('kiosk.max-inactivity', 30));
@@ -206,6 +198,7 @@ export default {
 			wayfinder.events.on("floor-change", (floor) => {
 				// console.log('cbOnFloorChange', floor, wayfinder.settings.getInt('path.message.duration', 1))
 				if (floor) {
+					console.log('floor-change', wayfinder.getCurrentFloor())
 					this.$store.dispatch('wf/SET_CURRENT_FLOOR', wayfinder.getCurrentFloor().copy());
 					this.$store.dispatch('wf/SET_CURRENT_BUILDING', wayfinder.getCurrentBuilding().copy());
 					this.$emit('onTouch');
@@ -247,21 +240,18 @@ export default {
 				}
 			});
 
-			window.addEventListener('resize', () => {
+			this.resizeHandler = () => {
 				if (wayfinder) {
 					wayfinder.resize();
 				}
-			});
+			};
+			window.addEventListener('resize', this.resizeHandler);
 		},
 		update() {
-			for (var i in this.$store._wrappedGetters) {
-				if (i.indexOf("wf") === 0) {
-					this.$store._wrappedGetters[i](this.$store.state);
-				}
-			}
-			Vue.prototype.$wayfinder.update();
-			Vue.prototype.$wayfinder.resize();
-			Vue.prototype.$wayfinder.translator.translate();
+			this.$store.dispatch('wf/REFRESH_FROM_WAYFINDER');
+			this.$wayfinder.update();
+			this.$wayfinder.resize();
+			this.$wayfinder.translator.translate();
 		},
 		reset() {
 			wayfinder.restoreDefaultState();
@@ -278,8 +268,8 @@ export default {
 			wayfinder.run();
 		},
 		visibilityChanged(visible) {
-			if (Vue.prototype.$wayfinder) {
-				Vue.prototype.$wayfinder.resize();
+			if (this.$wayfinder) {
+				this.$wayfinder.resize();
 			}
 		},
 		onTouch() {
@@ -358,7 +348,13 @@ export default {
 			pathTextVisible: false,
 			pathText: '',
 			poiPopupVisible: false,
-			popupPOI: null
+			popupPOI: null,
+			resizeHandler: null
+		}
+	},
+	beforeUnmount() {
+		if (this.resizeHandler) {
+			window.removeEventListener('resize', this.resizeHandler);
 		}
 	}
 

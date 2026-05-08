@@ -27,6 +27,7 @@ const urls = {
 }
 
 export default {
+	emits: ['screensaving', 'touched'],
     data () {
         return {
             lastClick: false,

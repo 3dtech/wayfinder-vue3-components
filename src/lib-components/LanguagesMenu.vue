@@ -16,6 +16,7 @@ import { mapState } from 'vuex';
 
 export default {
 	name: 'LanguagesMenu',
+	emits: ['change'],
 	computed: {
 		...mapState('wf', ['languages', 'language', 'reset']),
 		count () {

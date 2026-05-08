@@ -15,6 +15,7 @@ import POI from './items/POI.vue';
 
 export default {
 	name: 'FilteredMenu',
+	emits: ['clicked'],
 	components: {
 		POI
 	},

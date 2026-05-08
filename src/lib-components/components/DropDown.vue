@@ -37,6 +37,7 @@ import WFIcon from '../items/Icon.vue';
 
 export default {
 	name: 'DropDown',
+	emits: ['update:modelValue', 'select', 'selected', 'clear'],
 	components: {
 		WFIcon
 	},
@@ -45,7 +46,7 @@ export default {
 			type: Array,
 			default: () => []
 		},
-		value: {
+		modelValue: {
 			default: null
 		},
 		placeholder: {
@@ -138,7 +139,7 @@ export default {
 			});
 		},
 		selectedOption () {
-			return this.normalizedOptions.find((option) => this.isSameValue(option.value, this.value)) || null;
+			return this.normalizedOptions.find((option) => this.isSameValue(option.value, this.modelValue)) || null;
 		},
 		effectiveSelectedOption () {
 			return this.selectedOption || this.internalSelectedOption;
@@ -161,7 +162,7 @@ export default {
 		}
 	},
 	watch: {
-		value: {
+		modelValue: {
 			immediate: true,
 			handler () {
 				this.syncQueryWithValue();
@@ -174,7 +175,7 @@ export default {
 	mounted () {
 		document.addEventListener('click', this.onDocumentClick);
 	},
-	beforeDestroy () {
+	beforeUnmount () {
 		document.removeEventListener('click', this.onDocumentClick);
 		this.clearDebounceTimer();
 	},
@@ -226,7 +227,7 @@ export default {
 			}
 
 			this.internalSelectedOption = option;
-			this.$emit('input', option.value);
+			this.$emit('update:modelValue', option.value);
 			this.$emit('select', option.raw);
 			this.$emit('selected', option.raw);
 
@@ -246,7 +247,7 @@ export default {
 			this.query = '';
 			this.deferredQuery = '';
 			this.isOpen = false;
-			this.$emit('input', null);
+			this.$emit('update:modelValue', null);
 			this.$emit('clear');
 		},
 		syncQueryWithValue () {

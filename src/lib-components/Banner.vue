@@ -21,9 +21,11 @@
 <script>
 /* global WayfinderAPI wayfinder */
 import { mapState } from 'vuex';
+import QRCode from 'qrcode-svg';
 
 export default {
 	name: 'Banner',
+	emits: ['hasbanners', 'clicked'],
 	props: {
 		template: String,
 		container: String,
@@ -170,7 +172,7 @@ export default {
 			if (frame) {
 				frame.loadCount++;
 				if (frame.loadCount >= frame.containers.length) {
-					this.$set(this.loadedFrames, frame.id, frame);
+					this.loadedFrames[frame.id] = frame;
 					this.displayedFrames = Object.values(this.loadedFrames).sort((a, b) => a.index > b.index);
 
 					if(!this.timer && this.playOnBoot) {
@@ -285,7 +287,6 @@ export default {
 
 		renderQR () {
 			let url = this.qrURL;
-			const QRCode = require("qrcode-svg");
 			if (QRCode && url) {
 				this.qr = new QRCode({content: url, container: "svg-viewbox", padding: 0}).svg();
 			}

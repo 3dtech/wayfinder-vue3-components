@@ -23,6 +23,7 @@ import { mapState } from 'vuex';
 
 export default {
 	name: 'Menu',
+	emits: ['clicked'],
 	props: {
         container: {
             type: String,
