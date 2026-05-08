@@ -52,13 +52,11 @@ export default {
             }]
 		}
 	},
-    methods: {
+	methods: {
 		startSelected (option) {
-            console.log('startSelected', option)
             this.poiA = option.raw;
         },
 		endSelected (option) {
-            console.log('endSelected', option)
             this.poiB = option.raw;
         },
         showPath () {
@@ -71,18 +69,20 @@ export default {
         }
     },
     watch: {
-		pois: function () {
-            console.log('pois', this.pois);
-			if (this.pois && Array.isArray(this.pois)) {
-                this.options = this.pois.map((p) => {
-                    return {
-                        key: p.id,
-                        label: p.getName(this.language),
-                        raw: p
-                    }
-                })
+		pois: {
+            immediate: true,
+            handler () {
+                if (this.pois && Array.isArray(this.pois)) {
+                    this.options = this.pois.map((p) => {
+                        return {
+                            key: p.id,
+                            label: p.getName(this.language),
+                            raw: p
+                        }
+                    })
+                }
             }
-		}
+        }
 	},
 };
 </script>
