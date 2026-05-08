@@ -7,7 +7,7 @@ const options = {
     filename: '../src/lib-components/GroupsMenu.vue',
 };
 const header = [
-    { h1: "3D Wayfinder Vue2 components" }
+    { h1: "3D Wayfinder Vue3 components" }
 ];
 
 let body = [];

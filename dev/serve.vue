@@ -1,15 +1,8 @@
 <script>
-import Vue from 'vue';
-
 import { mapState } from 'vuex';
-// Uncomment import and local "components" registration if library is not registered globally.
-// import { WayfinderVueComponentsSample } from '@/entry.esm';
 
-export default Vue.extend({
+export default {
   name: 'ServeDev',
-  // components: {
-  //  WayfinderVueComponentsSample,
-  // }
   computed: {
     ...mapState('wf', ['pois', 'poiGroups', 'building', 'template', 'currentFloor', 'poiAdvertisements']),
     ...mapState(['appName']),
@@ -82,7 +75,7 @@ export default Vue.extend({
       currentPage: null
     }
   }
-});
+};
 </script>
 
 <template>

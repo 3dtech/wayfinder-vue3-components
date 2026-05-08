@@ -6,56 +6,53 @@
   "browser": "dist/wayfinder-vue-components.esm.js",
   "module": "dist/wayfinder-vue-components.esm.js",
   "unpkg": "dist/wayfinder-vue-components.min.js",
+  "exports": {
+    ".": {
+      "import": "./dist/wayfinder-vue-components.esm.js",
+      "require": "./dist/wayfinder-vue-components.ssr.js",
+      "browser": "./dist/wayfinder-vue-components.esm.js"
+    },
+    "./style.css": "./dist/wayfinder-vue-components.css"
+  },
   "files": [
     "dist/*",
+    "src/**/*.js",
     "src/**/*.vue"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
-    "serve": "vue-cli-service serve dev/serve.js",
+    "serve": "vite --host 0.0.0.0",
     "prebuild": "rimraf ./dist",
-    "build": "cross-env NODE_ENV=production rollup --config build/rollup.config.js",
-    "build:ssr": "cross-env NODE_ENV=production rollup --config build/rollup.config.js --format cjs",
-    "build:es": "cross-env NODE_ENV=production rollup --config build/rollup.config.js --format es",
-    "build:unpkg": "cross-env NODE_ENV=production rollup --config build/rollup.config.js --format iife",
+    "build": "vite build",
+    "build:ssr": "vite build --mode cjs",
+    "build:es": "vite build --mode es",
+    "build:unpkg": "vite build --mode iife",
     "doc": "node tools/generateComponentDoc.js "
   },
   "dependencies": {
     "@3dwayfinder/scrollarea": "^1.0.25",
     "dayjs": "^1.11.10",
     "on-screen-js-keyboard": "^1.4.1",
-    "qrcode-svg": "^1.1.0",
-    "vue-observe-visibility": "^1.0.0",
-    "vue-plugin-load-script": "^2.1.1",
-    "vue2-touch-events": "3.2.2",
-    "vuex": "^3.6.2"
+    "qrcode-svg": "^1.1.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.14.6",
-    "@babel/preset-env": "^7.14.7",
-    "@rollup/plugin-alias": "^3.1.2",
-    "@rollup/plugin-babel": "^5.3.0",
-    "@rollup/plugin-commonjs": "^14.0.0",
-    "@rollup/plugin-node-resolve": "^9.0.0",
-    "@rollup/plugin-replace": "^2.4.2",
-    "@vue/cli-plugin-babel": "^4.5.13",
-    "@vue/cli-service": "^4.5.13",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vue/compiler-sfc": "^3.5.13",
     "@vuedoc/parser": "^4.0.0-beta12",
-    "cross-env": "^7.0.3",
     "json2md": "^2.0.0",
-    "minimist": "^1.2.5",
     "rimraf": "^3.0.2",
-    "rollup": "^2.52.8",
-    "rollup-plugin-terser": "^7.0.2",
-    "rollup-plugin-vue": "^5.1.9",
-    "vue": "^2.6.14",
-    "vue-template-compiler": "^2.6.14"
+    "vite": "^5.4.19",
+    "vue": "^3.5.13",
+    "vuex": "^4.1.0"
   },
   "peerDependencies": {
-    "vue": "^2.6.14"
+    "vue": "^3.3.0",
+    "vuex": "^4.0.0"
   },
   "engines": {
-    "node": ">=12"
+    "node": ">=20"
   },
   "repository": {
     "type": "git",

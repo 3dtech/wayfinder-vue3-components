@@ -1,4 +1,4 @@
-# 3D Wayfinder Vue2 components
+# 3D Wayfinder Vue3 components
 
 [WFAlphabetMenu](#WFAlphabetMenu)
 
@@ -496,6 +496,5 @@
 
 
 ## [WFZoomMenu](#WFZoomMenu) 
-
 
 
